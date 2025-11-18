@@ -1,0 +1,16 @@
+# Market Data Pipeline v0 - Dependencies
+# Python 3.11+ required
+
+# Data & API
+alpaca-py>=0.25.0       # Official Alpaca SDK for market data
+pandas>=2.2.0           # Data manipulation and analysis
+pyarrow>=15.0.0         # Parquet file I/O
+
+# Configuration & Utilities
+pyyaml>=6.0.1           # YAML configuration parsing
+python-dotenv>=1.0.0    # Environment variable management
+tenacity>=8.2.0         # Retry logic with exponential backoff
+
+# Testing
+pytest>=8.0.0           # Unit and integration testing
+pytest-cov>=4.1.0       # Code coverage reporting

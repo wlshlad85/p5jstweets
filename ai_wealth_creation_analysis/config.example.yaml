@@ -1,0 +1,46 @@
+# Market Data Pipeline v0 - Configuration Template
+# Copy this file to config.yaml and customize for your setup
+
+alpaca:
+  # Environment variables containing API credentials
+  credentials_env:
+    api_key: ALPACA_API_KEY      # Environment variable name
+    secret_key: ALPACA_SECRET_KEY
+
+  # Alpaca data API endpoint
+  data_url: https://data.alpaca.markets
+
+ingestion:
+  # List of ticker symbols to download
+  symbols:
+    - SPY    # S&P 500 ETF
+    - QQQ    # Nasdaq 100 ETF
+    - AAPL   # Apple Inc.
+    - MSFT   # Microsoft Corp.
+    - NVDA   # NVIDIA Corp.
+    # Add more symbols as needed (up to 50 recommended)
+
+  # Date range for historical data
+  date_range:
+    start: "2020-01-01"  # YYYY-MM-DD format
+    end: "today"         # or specific date like "2025-11-17"
+
+  # Bar interval (timeframe)
+  # Options: 1Min, 5Min, 15Min, 30Min, 1Hour, 1Day
+  timeframe: 1Min
+
+  # Output settings
+  output:
+    directory: ./data
+    format: parquet
+    compression: snappy  # Options: snappy (fast), gzip (smaller), none
+
+quality_check:
+  # Maximum acceptable missing data percentage (0.0 to 1.0)
+  missing_data_threshold: 0.05  # 5%
+
+  # Intrabar price change percentage for outlier detection
+  outlier_threshold: 0.20  # 20%
+
+  # Auto-generate QC report after ingestion
+  auto_report: true
