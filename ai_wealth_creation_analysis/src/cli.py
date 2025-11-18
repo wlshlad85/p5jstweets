@@ -51,6 +51,10 @@ def validate_environment():
     Raises:
         SystemExit: If Alpaca API credentials are missing
     """
+    # Load .env file first (same as done in load_config)
+    from dotenv import load_dotenv
+    load_dotenv()
+
     if not validate_credentials():
         print("ERROR: Alpaca API credentials not found.")
         print("Please set ALPACA_API_KEY and ALPACA_SECRET_KEY environment variables,")
@@ -221,10 +225,10 @@ def pipeline_command(args):
         [INGESTION]
         Downloading SPY...
         Downloading QQQ...
-        ✅ Ingestion complete!
+        [SUCCESS] Ingestion complete!
 
         [QUALITY CHECK]
-        ✅ All quality checks passed!
+        [SUCCESS] All quality checks passed!
     """
     print("=" * 60)
     print("MARKET DATA PIPELINE - Full Workflow")
@@ -238,7 +242,7 @@ def pipeline_command(args):
         ingest_command(args)
     except SystemExit as e:
         if e.code != 0:
-            print("\n❌ Pipeline failed during ingestion")
+            print("\n[FAILED] Pipeline failed during ingestion")
             sys.exit(e.code)
 
     # Step 2: Verify quality
@@ -272,11 +276,11 @@ def pipeline_command(args):
         verify_command(verify_args)
     except SystemExit as e:
         if e.code != 0:
-            print("\n❌ Pipeline completed with quality check failures")
+            print("\n[FAILED] Pipeline completed with quality check failures")
             sys.exit(e.code)
 
     print("\n" + "=" * 60)
-    print("✅ PIPELINE COMPLETE - All steps successful!")
+    print("[SUCCESS] PIPELINE COMPLETE - All steps successful!")
     print("=" * 60)
 
 
@@ -294,7 +298,7 @@ def init_command(args):
         >>> init_command(args)
         Created config.yaml from template
         Created .env from template
-        ✅ Project initialized!
+        [SUCCESS] Project initialized!
     """
     import shutil
 
@@ -311,7 +315,7 @@ def init_command(args):
     # Copy config.example.yaml to config.yaml
     if Path('config.example.yaml').exists():
         shutil.copy('config.example.yaml', 'config.yaml')
-        print("✅ Created config.yaml from template")
+        print("[OK] Created config.yaml from template")
     else:
         print("ERROR: config.example.yaml not found")
         sys.exit(1)
@@ -319,14 +323,14 @@ def init_command(args):
     # Copy .env.example to .env
     if Path('.env.example').exists():
         shutil.copy('.env.example', '.env')
-        print("✅ Created .env from template")
-        print("\n⚠️  IMPORTANT: Edit .env and add your Alpaca API credentials:")
+        print("[OK] Created .env from template")
+        print("\n[!] IMPORTANT: Edit .env and add your Alpaca API credentials:")
         print("   ALPACA_API_KEY=your_key_here")
         print("   ALPACA_SECRET_KEY=your_secret_here")
     else:
         print("WARNING: .env.example not found - skipping .env creation")
 
-    print("\n✅ Project initialized! Next steps:")
+    print("\n[OK] Project initialized! Next steps:")
     print("   1. Edit .env and add your Alpaca API credentials")
     print("   2. Edit config.yaml to customize symbols and date range")
     print("   3. Run: python -m src.cli pipeline")
@@ -344,7 +348,7 @@ def validate_config_command(args):
     Example:
         >>> args = argparse.Namespace(config='config.yaml')
         >>> validate_config_command(args)
-        ✅ Configuration valid!
+        [SUCCESS] Configuration valid!
     """
     config_path = args.config if hasattr(args, 'config') else 'config.yaml'
 
@@ -356,7 +360,7 @@ def validate_config_command(args):
         config = from_dict(config_dict)
 
         # Additional validation checks
-        print("\n✅ Configuration structure valid")
+        print("\n[SUCCESS] Configuration structure valid")
         print(f"   Symbols: {len(config.ingestion.symbols)} configured")
         print(f"   Date range: {config.ingestion.start_date.date()} to {config.ingestion.end_date.date()}")
         print(f"   Timeframe: {config.ingestion.timeframe}")
@@ -366,22 +370,22 @@ def validate_config_command(args):
 
         # Check credentials
         if validate_credentials():
-            print("\n✅ Alpaca API credentials found")
+            print("\n[SUCCESS] Alpaca API credentials found")
         else:
-            print("\n⚠️  Alpaca API credentials not found in environment")
+            print("\n[WARNING]  Alpaca API credentials not found in environment")
             print("   Set ALPACA_API_KEY and ALPACA_SECRET_KEY in .env file")
 
-        print("\n✅ Configuration valid!")
+        print("\n[SUCCESS] Configuration valid!")
 
     except FileNotFoundError as e:
-        print(f"\n❌ Configuration file not found: {e}")
+        print(f"\n[FAILED] Configuration file not found: {e}")
         print("   Run: python -m src.cli init")
         sys.exit(1)
     except ValueError as e:
-        print(f"\n❌ Configuration invalid: {e}")
+        print(f"\n[FAILED] Configuration invalid: {e}")
         sys.exit(1)
     except Exception as e:
-        print(f"\n❌ Unexpected error: {e}")
+        print(f"\n[FAILED] Unexpected error: {e}")
         sys.exit(1)
 
 
@@ -455,10 +459,10 @@ def verify_command(args):
     # T037: Exit with error code if any checks failed
     failed_count = sum(1 for r in results if not r.passed)
     if failed_count > 0:
-        print(f"\n❌ Quality checks failed for {failed_count} files")
+        print(f"\n[FAILED] Quality checks failed for {failed_count} files")
         sys.exit(1)
     else:
-        print("\n✅ All quality checks passed!")
+        print("\n[SUCCESS] All quality checks passed!")
 
 
 def main():
