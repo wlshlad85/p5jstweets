@@ -123,7 +123,7 @@
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-**Purpose**: Improvements that affect multiple user stories
+**Purpose**: Improvements that affect multiple user stories, plus performance validation and edge case testing
 
 - [ ] T045 [P] Add comprehensive docstrings (Google style) to all public classes and methods in src/models/, src/services/, src/lib/
 - [ ] T046 [P] Add type hints to all function signatures across src/ directory
@@ -134,6 +134,9 @@
 - [ ] T051 Run sample ingestion (`python -m src.cli ingest --symbols SPY --start 2024-01-01 --end 2024-12-31`) to verify end-to-end functionality
 - [ ] T052 Run sample QC check (`python -m src.cli qc --symbols SPY`) to verify report generation
 - [ ] T053 Test error scenarios: invalid credentials, rate limiting, missing config file, invalid symbols
+- [ ] T054 [P] Benchmark single-symbol ingestion time on baseline hardware (4-core CPU, 16GB RAM) and verify FR-005 compliance (<5 min for 5yr SPY data)
+- [ ] T055 [P] Benchmark 50-symbol parallel ingestion (4 workers) and verify SC-001 compliance (<1hr total)
+- [ ] T056 Test network interruption recovery by simulating connection drop mid-download and verifying resume without data loss (SC-006 validation)
 
 ---
 
@@ -206,10 +209,10 @@ Task T018 [US1]: Add retry logic to IngestionService
 2. Add User Story 1 (12 tasks) → Test independently → Demo (MVP: data ingestion!)
 3. Add User Story 2 (12 tasks) → Test independently → Demo (QC reports!)
 4. Add User Story 3 (7 tasks) → Test independently → Demo (automation!)
-5. Add Polish (9 tasks) → Production-ready system
+5. Add Polish + Validation (12 tasks) → Production-ready system
 6. Each story adds value without breaking previous stories
 
-**Total Task Count**: 53 tasks for complete feature
+**Total Task Count**: 56 tasks for complete feature
 
 ### Parallel Team Strategy
 
@@ -221,14 +224,14 @@ With multiple developers:
    - Developer B: User Story 2 (12 tasks)
    - Developer C: User Story 3 (7 tasks)
 3. Stories complete and integrate independently
-4. Team reunites for Polish (9 tasks)
+4. Team reunites for Polish (12 tasks)
 
 **Timeline Estimate** (7-day deadline):
 - Day 1: Setup + Foundational (T001-T013)
 - Day 2-3: User Story 1 (T014-T025)
 - Day 4-5: User Story 2 (T026-T037)
 - Day 6: User Story 3 (T038-T044)
-- Day 7: Polish + Validation (T045-T053)
+- Day 7: Polish + Validation + Performance Testing (T045-T056)
 
 ---
 

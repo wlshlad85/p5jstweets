@@ -57,11 +57,12 @@ As a system user, I want to configure data downloads through a simple file so th
 
 ### Edge Cases
 
-- What happens when Alpaca API rate limits are hit during download?
-- How does the system handle partial downloads (connection drops mid-ingestion)?
-- What if a symbol is delisted or renamed during the historical period?
-- How are corporate actions (splits/dividends) handled in the raw data?
-- What if the Parquet file already exists - overwrite or skip?
+See FR-011 through FR-015 for acceptance criteria covering:
+- API rate limiting behavior (FR-011)
+- Partial download recovery (FR-012)
+- Delisted symbol handling (FR-013)
+- Corporate actions approach (FR-014)
+- Parquet file overwrite policy (FR-015)
 
 ## Requirements *(mandatory)*
 
@@ -71,12 +72,17 @@ As a system user, I want to configure data downloads through a simple file so th
 - **FR-002**: System MUST store data in Parquet format with schema: timestamp, open, high, low, close, volume
 - **FR-003**: System MUST support configuration via YAML file specifying: symbols, date range, timeframe, API credentials path
 - **FR-004**: System MUST generate a quality check report showing: total bars, missing data percentage, outlier flags, basic statistics
-- **FR-005**: System MUST complete single-symbol ingestion in under 5 minutes for 5 years of 1-minute data
+- **FR-005**: System MUST complete single-symbol ingestion in under 5 minutes for 5 years of 1-minute data (baseline: 4-core CPU, 16GB RAM, 100Mbps connection)
 - **FR-006**: System MUST log progress to console during download (e.g., "SPY: 2500/5000 days downloaded")
 - **FR-007**: System MUST handle API errors gracefully with retry logic (3 attempts with exponential backoff)
 - **FR-008**: System MUST validate API credentials before attempting download
 - **FR-009**: System MUST create output directory structure if it doesn't exist
 - **FR-010**: Missing data MUST be forward-filled or marked explicitly (no silent gaps)
+- **FR-011**: System MUST implement exponential backoff retry when Alpaca API rate limits are hit (429 status code), with 3 attempts maximum
+- **FR-012**: System MUST resume partial downloads on connection failure without data loss (append to existing Parquet, validate timestamp continuity)
+- **FR-013**: System MUST handle delisted symbols gracefully by downloading available historical data and logging discontinuation date
+- **FR-014**: System MUST document corporate actions handling approach in quickstart.md (v0 accepts raw Alpaca data as-is)
+- **FR-015**: System MUST provide --overwrite flag for CLI; without flag, existing Parquet files are skipped with warning message
 
 ### Key Entities *(include if feature involves data)*
 
@@ -88,7 +94,7 @@ As a system user, I want to configure data downloads through a simple file so th
 
 ### Measurable Outcomes
 
-- **SC-001**: Data ingestion for 50 symbols (5 years, 1-minute bars) completes in under 1 hour
+- **SC-001**: Data ingestion for 50 symbols (5 years, 1-minute bars) completes in under 1 hour using parallel downloads (4 workers, same baseline as FR-005)
 - **SC-002**: Missing data across all symbols is less than 5% of expected bars
 - **SC-003**: Quality check report generates automatically after ingestion without manual intervention
 - **SC-004**: First-time user can download data by running a single command after API setup
@@ -103,7 +109,7 @@ As a system user, I want to configure data downloads through a simple file so th
 - Forward-fill is acceptable for missing data handling in v0 (more sophisticated handling deferred)
 - Parquet storage at symbol level (one file per symbol) is sufficient for dataset size (defer database until 50GB+)
 - API credentials stored in environment variables or separate file (not hardcoded)
-- Target storage: 50 symbols × 5 years × 1-minute bars H 10-20GB total
+- Target storage: 50 symbols ï¿½ 5 years ï¿½ 1-minute bars H 10-20GB total
 
 ## Out of Scope
 
