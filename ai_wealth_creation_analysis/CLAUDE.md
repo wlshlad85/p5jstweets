@@ -179,4 +179,104 @@ pytest tests/unit/test_models.py
 <!-- MANUAL ADDITIONS START -->
 <!-- Add custom developer guidance below this line -->
 
+## Available Hardware
+
+**GPU Available**: NVIDIA RTX 5070 (12GB VRAM)
+- CUDA Compute Capability: 8.9
+- VRAM: 12GB GDDR6
+- TensorCores: Available
+- Current Status: **Not used in Action 2 (Data Pipeline)**
+
+### GPU Integration Guidelines
+
+**Action 2 (Data Pipeline v0)**: Do NOT use GPU
+- Pipeline is network/API-bound (Alpaca rate limits bottleneck)
+- CPU meets all performance requirements (FR-005: <5 min/symbol)
+- GPU would violate Constitution Principle II (Simplicity Mandate) without justification
+- Benchmarks T054-T056 validate CPU-only approach
+
+**Action 3 (LLM Research Loop)**: Plan for GPU acceleration
+- Primary use: Local LLM inference (llama.cpp, vLLM)
+- Secondary use: GPU backtesting if CPU demonstrates bottleneck
+- Document in COMPLEXITY_LOG.md before integration
+- Justify with >5x performance improvement benchmarks
+
+### Performance Validation
+
+1. **Benchmark CPU first** (required):
+   - T054: Single-symbol ingestion on 4-core CPU
+   - T055: 50-symbol parallel ingestion (4 workers)
+   - T056: Network interruption recovery
+
+2. **Only add GPU if**:
+   - CPU fails to meet spec (>5 min/symbol or >1 hr/50 symbols)
+   - >5x speedup demonstrated in controlled benchmark
+   - Entry added to COMPLEXITY_LOG.md with justification
+
+3. **Justify all GPU usage**:
+   - Measurable performance gain (not theoretical)
+   - CPU fallback exists for reproducibility
+   - Reassessment trigger defined
+
+### Recommended Future Stack (Action 3)
+
+**LLM Inference** (RTX 5070 12GB):
+```python
+# Local LLM for strategy generation
+import llama_cpp  # CUDA backend
+
+model = llama_cpp.Llama(
+    model_path="llama-3.1-8b-instruct-q4.gguf",  # ~6GB VRAM
+    n_gpu_layers=-1,  # Offload all layers to GPU
+    n_ctx=8192,  # Context window
+    verbose=False
+)
+
+# Expected: 6 strategies/minute vs 0.6/min CPU
+# Benefit: Zero API costs vs $0.01/strategy cloud LLMs
+```
+
+**Optional: GPU-Accelerated Data Processing**:
+```python
+# Only if CPU backtesting becomes bottleneck
+import cudf  # RAPIDS GPU dataframes
+import cupy as cp  # GPU NumPy arrays
+
+# 100x speedup for vectorized operations
+# Batch test 1000+ strategy variants in minutes
+```
+
+### Constitution Compliance
+
+**Principle II (Simplicity Mandate)**:
+- GPU = added complexity
+- Requires COMPLEXITY_LOG.md entry
+- Must document simpler alternative rejected
+- Reassessment trigger required
+
+**Principle IV (Measurable Outcomes)**:
+- Benchmark before and after GPU integration
+- Document actual (not theoretical) speedup
+- CPU baseline performance recorded
+
+**Principle VII (Documentation as Code)**:
+- All GPU decisions in version control
+- Performance comparisons documented
+- Future maintainers can reproduce results
+
+**Example COMPLEXITY_LOG.md Entry** (when GPU used in Action 3):
+```markdown
+## LLM Inference - GPU Acceleration
+
+**Choice**: RTX 5070 GPU for LLM strategy generation
+**Simpler Alternative Rejected**: CPU-only inference (OpenAI API)
+**Justification**:
+  - Local inference: No API costs ($0.01/strategy → $0)
+  - Speed: 10x faster generation (6 strategies/min vs 0.6/min)
+  - Privacy: No external API calls with proprietary strategies
+
+**Complexity Added**: CUDA toolkit, GPU memory management, llama.cpp
+**Reassess When**: GPU VRAM insufficient or API costs drop below $0.001/strategy
+```
+
 <!-- MANUAL ADDITIONS END -->

@@ -101,4 +101,69 @@ This file captures ideas and enhancements deferred in favor of current simplicit
 
 ---
 
+## Infrastructure - GPU-Accelerated LLM Research Loop
+
+**Description**: Leverage NVIDIA RTX 5070 (12GB VRAM) for local LLM inference and GPU-accelerated backtesting
+
+**Components**:
+1. **LLM Strategy Generation**: llama.cpp or vLLM with CUDA backend
+   - Model: Llama 3.1 8B Instruct (Q4 quantization, ~6GB VRAM)
+   - Expected speed: 6 strategies/minute vs 0.6/min CPU
+   - Zero API costs vs $0.01/strategy for cloud LLMs
+   - Privacy: No external API calls with proprietary strategies
+
+2. **GPU Backtesting** (optional): cuDF/CuPy for vectorized operations
+   - 100x speedup for batch strategy evaluation
+   - Parallel testing of 1000+ strategy variants
+   - Real-time technical indicator calculations
+
+**Why Deferred**: Action 2 (Data Pipeline) is network/API-bound, not compute-bound. GPU adds complexity without measurable benefit (<10% theoretical speedup). CPU meets all FR-005 requirements (<5 min/symbol).
+
+**Trigger for Reconsideration**:
+- **Action 3 Specification**: When implementing LLM strategy research loop
+- **CPU Bottleneck**: If Action 2 benchmarks fail (>5 min/symbol or >1hr/50 symbols)
+- **Dataset Growth**: When dataset exceeds 200GB or requires real-time processing
+- **Strategy Volume**: When generating >20 strategies/day manually becomes bottleneck
+
+**Expected Benefits** (Action 3):
+- 10x faster local LLM inference for strategy generation
+- Zero API costs (savings: ~$10/100 strategies)
+- Privacy for proprietary trading strategies
+- Iterative refinement in research loop (6 iterations/min vs 0.6/min)
+
+**Complexity Added**:
+- CUDA toolkit installation and configuration
+- GPU memory management (12GB VRAM limit)
+- llama.cpp or vLLM setup and model quantization
+- CPU fallback path for reproducibility
+- Environment: nvidia-docker or native CUDA setup
+
+**Constitution Compliance**:
+- **Principle II (Simplicity)**: Justified if >5x measured speedup
+- **Principle IV (Measurable)**: Requires CPU vs GPU benchmarks
+- **Principle VII (Documentation)**: Entry in COMPLEXITY_LOG.md when implemented
+
+**Implementation Requirements**:
+1. Benchmark CPU-only LLM inference (establish baseline)
+2. Prototype GPU inference with llama.cpp CUDA backend
+3. Document performance comparison in COMPLEXITY_LOG.md
+4. Implement with CPU fallback for systems without GPU
+5. Define reassessment trigger (e.g., "when GPU VRAM insufficient")
+
+**Estimated Effort**: 3-5 days
+- Day 1: CUDA setup, llama.cpp installation
+- Day 2-3: Model selection, quantization, inference testing
+- Day 4: Integration with research loop, benchmarking
+- Day 5: Documentation, CPU fallback, COMPLEXITY_LOG.md entry
+
+**Proposed By**: GPU investigation (RTX 5070 available but unutilized)
+
+**Date Added**: 2025-11-18
+
+**Hardware Available**:
+- GPU: NVIDIA RTX 5070 (12GB VRAM, CUDA 12.x capable)
+- Documented in: plan.md (Hardware Baseline), CLAUDE.md (GPU Integration Guidelines)
+
+---
+
 *Keep this file updated as ideas arise. Review quarterly to archive outdated items.*
