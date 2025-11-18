@@ -35,6 +35,17 @@ pip install -r requirements.txt
 
 ### Configuration
 
+**Automatic setup (recommended)**:
+```bash
+# Initialize project configuration from templates
+python -m src.cli init
+
+# Validate configuration
+python -m src.cli validate-config
+```
+
+**Manual setup**:
+
 1. **Get Alpaca API credentials**:
    - Sign up at [Alpaca Markets](https://app.alpaca.markets/signup)
    - Navigate to Paper Trading → API Keys
@@ -56,36 +67,51 @@ pip install -r requirements.txt
    cp config.example.yaml config.yaml
 
    # Edit config.yaml to customize:
-   # - symbols list
-   # - date range
+   # - symbols list (default: SPY, QQQ)
+   # - date range (default: 2020-01-01 to today)
    # - timeframe (1Min, 5Min, 1Hour, 1Day)
+   # - quality check thresholds
    ```
 
 ### Usage
 
-**Download data for all configured symbols**:
+**Run full pipeline (recommended)**:
 ```bash
-python -m src.cli ingest
+# Download data + quality check in one command
+python -m src.cli pipeline
 ```
 
-**Download specific symbols**:
+**Download specific symbols with parallel processing**:
 ```bash
-python -m src.cli ingest --symbols SPY QQQ AAPL --start 2024-01-01 --end today
+python -m src.cli pipeline --symbols SPY QQQ AAPL --parallel --workers 8
 ```
 
-**Parallel downloads (faster)**:
+**Individual commands for granular control**:
 ```bash
-python -m src.cli ingest --parallel 4
+# Download only
+python -m src.cli ingest --symbols SPY QQQ
+
+# Quality check only
+python -m src.cli verify
+
+# Generate quality check report
+python -m src.cli verify --report --output reports/qc_2024.json
 ```
 
-**Run quality checks**:
+**All available commands**:
 ```bash
-python -m src.cli qc --symbols SPY
-```
+# Setup and configuration
+python -m src.cli init                  # Initialize config from templates
+python -m src.cli validate-config       # Validate config.yaml structure
 
-**Daily incremental update**:
-```bash
-python -m src.cli ingest --start yesterday --end today --overwrite
+# Data operations
+python -m src.cli pipeline              # Run full workflow (ingest + verify)
+python -m src.cli ingest                # Download data only
+python -m src.cli verify                # Quality check only
+
+# Get help
+python -m src.cli --help
+python -m src.cli pipeline --help
 ```
 
 ## Project Structure
@@ -143,15 +169,27 @@ See `config.example.yaml` for full configuration options:
 ## Development
 
 ```bash
-# Run tests
+# Run all tests with coverage
 pytest
 
-# Run tests with coverage
-pytest --cov=src tests/
-
 # Run specific test file
-pytest tests/unit/test_models.py
+pytest tests/test_market_bar.py
+
+# Run with verbose output
+pytest -v
+
+# Run only fast tests (exclude slow integration tests)
+pytest -m "not slow"
+
+# Generate HTML coverage report
+pytest --cov=src --cov-report=html
+# Open htmlcov/index.html in browser
 ```
+
+**Test Structure**:
+- `tests/test_market_bar.py` - MarketBar validation tests
+- `tests/test_quality_check.py` - QualityChecker service tests
+- `pytest.ini` - Pytest configuration with coverage settings
 
 ## License
 
