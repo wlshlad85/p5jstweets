@@ -6,7 +6,8 @@ Usage:
     python -m src.cli ingest                    # Use symbols from config
     python -m src.cli ingest --symbols SPY QQQ  # Override config symbols
     python -m src.cli ingest --parallel         # Parallel downloads (4 workers)
-    python -m src.cli ingest --parallel --workers 8  # 8 parallel workers
+    python -m src.cli verify                    # Check data quality
+    python -m src.cli verify --report           # Generate QC report
 
 Examples:
     # Download SPY using config settings
@@ -14,6 +15,12 @@ Examples:
 
     # Download 50 symbols in parallel (faster for large batches)
     python -m src.cli ingest --parallel --workers 8
+
+    # Verify data quality for all downloaded files
+    python -m src.cli verify
+
+    # Verify and generate JSON report
+    python -m src.cli verify --report --output reports/qc_2024.json
 """
 
 import argparse
@@ -25,6 +32,7 @@ from .lib.config_loader import load_config
 from .lib.alpaca_client import validate_credentials
 from .models.data_config import from_dict
 from .services.data_ingestion import IngestionService
+from .services.quality_check import QualityChecker
 
 
 def validate_environment():
@@ -186,6 +194,82 @@ def _parallel_download(service: IngestionService, symbols: list, max_workers: in
         print(f"Failed symbols: {', '.join(failed_symbols)}")
 
 
+def verify_command(args):
+    """Execute data quality verification command.
+
+    Implements T032-T037:
+    - T032: CLI verify command with argparse
+    - T033: Run QualityChecker on Parquet files
+    - T034: Display results to console
+    - T035: Generate JSON report if requested
+    - T036: Handle auto-report config setting
+    - T037: Exit with error code if any checks fail
+
+    Args:
+        args: Parsed command-line arguments from argparse
+
+    Example:
+        >>> args = argparse.Namespace(directory='data/', report=True, config='config.yaml')
+        >>> verify_command(args)
+
+        Quality Check Summary
+        =====================
+        Total files: 3
+        Passed: 3 (100.0%)
+        Failed: 0 (0.0%)
+
+        Quality check report saved to reports/quality_check.json
+    """
+    # Load configuration
+    try:
+        config_path = args.config if hasattr(args, 'config') else 'config.yaml'
+        config_dict = load_config(config_path)
+        config = from_dict(config_dict)
+    except FileNotFoundError as e:
+        print(f"ERROR: {e}")
+        sys.exit(1)
+    except ValueError as e:
+        print(f"ERROR: Invalid configuration: {e}")
+        sys.exit(1)
+
+    # Determine data directory
+    data_dir = args.directory if args.directory else config.ingestion.output_dir
+
+    if not Path(data_dir).exists():
+        print(f"ERROR: Directory not found: {data_dir}")
+        sys.exit(1)
+
+    # Count Parquet files
+    parquet_files = list(Path(data_dir).glob('*.parquet'))
+    if len(parquet_files) == 0:
+        print(f"ERROR: No Parquet files found in {data_dir}")
+        sys.exit(1)
+
+    print(f"Checking {len(parquet_files)} Parquet files in {data_dir}...")
+
+    # T033: Run quality checker
+    checker = QualityChecker(config.quality_check)
+    results = checker.check_directory(data_dir)
+
+    # T034: Display results to console
+    checker.print_summary(results)
+
+    # T035-T036: Generate report if requested or auto_report enabled
+    should_generate_report = args.report if hasattr(args, 'report') else config.quality_check.auto_report
+
+    if should_generate_report:
+        report_path = args.output if hasattr(args, 'output') and args.output else 'reports/quality_check.json'
+        checker.generate_report(results, report_path)
+
+    # T037: Exit with error code if any checks failed
+    failed_count = sum(1 for r in results if not r.passed)
+    if failed_count > 0:
+        print(f"\n❌ Quality checks failed for {failed_count} files")
+        sys.exit(1)
+    else:
+        print("\n✅ All quality checks passed!")
+
+
 def main():
     """Main CLI entry point with argparse command routing."""
     parser = argparse.ArgumentParser(
@@ -201,6 +285,12 @@ Examples:
 
   # Parallel download with 8 workers
   python -m src.cli ingest --parallel --workers 8
+
+  # Verify data quality
+  python -m src.cli verify
+
+  # Verify and generate JSON report
+  python -m src.cli verify --report --output reports/qc_2024.json
 
   # Use custom config file
   python -m src.cli ingest --config production.yaml
@@ -239,12 +329,41 @@ Examples:
         help='Number of parallel workers (default: 4, per FR-005 baseline)'
     )
 
+    # Verify command (T032)
+    verify_parser = subparsers.add_parser(
+        'verify',
+        help='Run quality checks on downloaded data'
+    )
+    verify_parser.add_argument(
+        '--directory',
+        metavar='PATH',
+        help='Directory containing Parquet files (default: from config.yaml)'
+    )
+    verify_parser.add_argument(
+        '--config',
+        default='config.yaml',
+        metavar='PATH',
+        help='Path to configuration file (default: config.yaml)'
+    )
+    verify_parser.add_argument(
+        '--report',
+        action='store_true',
+        help='Generate JSON quality check report (overrides config auto_report)'
+    )
+    verify_parser.add_argument(
+        '--output',
+        metavar='PATH',
+        help='Output path for JSON report (default: reports/quality_check.json)'
+    )
+
     # Parse command-line arguments
     args = parser.parse_args()
 
     # Route to appropriate command handler
     if args.command == 'ingest':
         ingest_command(args)
+    elif args.command == 'verify':
+        verify_command(args)
     else:
         parser.print_help()
         sys.exit(1)
