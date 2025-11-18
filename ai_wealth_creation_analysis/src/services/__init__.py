@@ -1,12 +1,8 @@
-"""Business logic services for market data pipeline.
+"""Market data pipeline services.
 
-This module contains service classes:
-- IngestionService: Download and store market data
-- QualityCheckService: Validate data quality
+Provides high-level services for data ingestion, quality checking, and reporting.
 """
 
-# Will be populated when services are implemented
-__all__ = [
-    'IngestionService',
-    'QualityCheckService',
-]
+from .data_ingestion import IngestionService
+
+__all__ = ["IngestionService"]
