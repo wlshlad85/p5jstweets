@@ -1,0 +1,37 @@
+# Regime Detection Thresholds
+regime:
+  hurst_trend: 0.6          # Hurst > 0.6 indicates trending (persistent)
+  hurst_range: 0.4          # Hurst < 0.4 indicates mean-reverting (anti-persistent)
+  adx_trend_entry: 25       # ADX > 25 enters trend state
+  adx_trend_exit: 20        # ADX < 20 exits trend state (hysteresis)
+  vol_high: 1.2             # Volatility ratio > 1.2 is "volatile"
+  vol_low: 1.0              # Volatility ratio < 1.0 is "quiet"
+  vol_noise: 1.5            # Volatility ratio > 1.5 + ADX < 20 = noise
+  warm_up_bars: 300         # Minimum bars required before regime detection
+
+# Position Sizing Parameters
+risk:
+  base_risk_pct: 0.02       # 2% risk per trade
+  regime_multipliers:
+    QUIET_TREND: 1.5        # Aggressive sizing in ideal conditions
+    QUIET_RANGE: 1.0        # Neutral sizing
+    VOLATILE_TREND: 0.6     # Defensive sizing in high volatility
+    NOISE: 0.0              # No trading in noise regime
+
+# Portfolio Risk Management
+portfolio:
+  max_correlation: 0.7      # Reject trades with correlation > 0.7 to existing positions
+  max_drawdown_pct: 0.35    # Monte Carlo 95th percentile drawdown limit (35%)
+  
+# Walk-Forward Analysis Settings
+validation:
+  in_sample_months: 12      # Training window
+  out_sample_months: 3      # Testing window
+  min_wfe: 0.6              # Minimum Walk-Forward Efficiency ratio
+  min_data_bars: 17520      # 24 months of hourly data (~730 days * 24 hours)
+
+# Data Quality
+data:
+  forward_fill_limit: 3     # Maximum consecutive bars to forward-fill
+  gap_threshold: 0.10       # Reject if >10% of bars missing in rolling window
+  timezone: "UTC"           # Always use UTC for timestamps
