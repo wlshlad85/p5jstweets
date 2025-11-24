@@ -1,0 +1,15 @@
+{
+    "version": "1.0.0",
+    "release_date": "2025-11-24",
+    "description": "Initial MVP Ensemble Model (LightGBM + LSTM)",
+    "metrics": {
+        "accuracy": 0.9263,
+        "latency_p99_ms": 28.68
+    },
+    "components": {
+        "lgbm": "baseline_lgbm.txt",
+        "lstm": "regime_lstm_tuned.pt",
+        "scaler": "feature_scaler.pkl",
+        "config": "best_lstm_params.json"
+    }
+}

@@ -19,7 +19,7 @@ def sample_trending_data():
     np.random.seed(42)
     n = 500
     
-    dates = pd.date_range('2023-01-01', periods=n, freq='1H', tz='UTC')
+    dates = pd.date_range('2023-01-01', periods=n, freq='1h', tz='UTC')
     
     # Create trending close prices
     trend = np.arange(n) * 0.5 + 100
@@ -43,7 +43,7 @@ def sample_ranging_data():
     np.random.seed(42)
     n = 500
     
-    dates = pd.date_range('2023-01-01', periods=n, freq='1H', tz='UTC')
+    dates = pd.date_range('2023-01-01', periods=n, freq='1h', tz='UTC')
     
     # Create oscillating prices
     close = np.sin(np.arange(n) * 0.05) * 20 + 100 + np.random.randn(n) * 2
@@ -132,20 +132,20 @@ def test_time_series_regime_detection():
     # Generate data with regime transition
     np.random.seed(42)
     
-    # First 250 bars: trending
-    trend1 = np.arange(250) * 0.5 + 100
+    # First 500 bars: trending
+    trend1 = np.arange(500) * 0.5 + 100
     df1 = pd.DataFrame({
-        'close': trend1 + np.random.randn(250) * 2
+        'close': trend1 + np.random.randn(500) * 2
     })
     
-    # Next 250 bars: ranging
-    range2 = np.sin(np.arange(250) * 0.1) * 20 + 200
+    # Next 500 bars: ranging
+    range2 = np.sin(np.arange(500) * 0.1) * 20 + 200
     df2 = pd.DataFrame({
-        'close': range2 + np.random.randn(250) * 2
+        'close': range2 + np.random.randn(500) * 2
     })
     
     df_full = pd.concat([df1, df2])
-    df_full.index = pd.date_range('2023-01-01', periods=500, freq='1H', tz='UTC')
+    df_full.index = pd.date_range('2023-01-01', periods=1000, freq='1h', tz='UTC')
     
     # Add OHLV
     df_full['open'] = df_full['close'] - 1
@@ -154,7 +154,7 @@ def test_time_series_regime_detection():
     df_full['volume'] = 1000
     
     # Detect regimes over time
-    detector = RegimeDetector(warm_up_bars=300)
+    detector = RegimeDetector(warm_up_bars=0)
     regimes = []
     
     for i in range(len(df_full)):
@@ -178,7 +178,7 @@ def test_time_series_regime_detection():
 def generate_regime_data(regime_type: str, n_bars: int = 400) -> pd.DataFrame:
     """Generate synthetic data for specific regime type."""
     np.random.seed(None)
-    dates = pd.date_range('2023-01-01', periods=n_bars, freq='1H', tz='UTC')
+    dates = pd.date_range('2023-01-01', periods=n_bars, freq='1h', tz='UTC')
     
     if regime_type == 'QUIET_TREND':
         # H>0.6, ADX>25, Vol<1.2

@@ -1,0 +1,40 @@
+model:
+  type: "RegimeLSTM"
+  params:
+    input_size: 20
+    hidden_size_1: 128
+    hidden_size_2: 64
+    num_classes: 4
+    dropout: 0.3
+
+training:
+  batch_size: 64
+  epochs: 50
+  learning_rate: 0.0005
+  weight_decay: 0.0001
+  early_stopping_patience: 10
+  grad_clip_max_norm: 1.0
+
+data:
+  train_file: "data/splits/train.h5"
+  val_file: "data/splits/val.h5"
+  test_file: "data/splits/test.h5"
+  sequence_length: 50
+
+loss:
+  type: "CrossEntropyLoss"
+  class_weights: [1.2, 1.5, 1.1, 0.8] # QUIET_TREND, VOLATILE_TREND, QUIET_RANGE, NOISE
+
+optimizer:
+  type: "AdamW"
+  betas: [0.9, 0.999]
+
+scheduler:
+  type: "ReduceLROnPlateau"
+  mode: "min"
+  factor: 0.5
+  patience: 5
+
+mlflow:
+  experiment_name: "regime_lstm"
+  tracking_uri: "http://localhost:5000"

@@ -1,0 +1,39 @@
+{
+  "testModules": [
+    {
+      "moduleId": "test_edge_cases.py",
+      "tests": [
+        {
+          "name": "test_extreme_values",
+          "fullName": "test_edge_cases.py::TestEdgeCases::test_extreme_values",
+          "state": "failed",
+          "errors": [
+            {
+              "message": "self = <test_edge_cases.TestEdgeCases testMethod=test_extreme_values>\n\n    def test_extreme_values(self):\n        \"\"\"Test handling of extreme values (Infinity).\"\"\"\n        print(\"\\nTesting Extreme Values...\")\n    \n        # Setup: ML detector raises ValueError for Inf\n        self.detector.ml_detector.detect_regime.side_effect = ValueError(\"Input features contain Infinity\")\n    \n        # Input\n        ohlcv = pd.DataFrame(np.random.randn(100, 5), columns=['open', 'high', 'low', 'close', 'volume'])\n    \n        # Mock feature return with Inf\n        features_df = pd.DataFrame(np.random.randn(100, 20))\n        features_df.iloc[-1, 0] = np.inf # Inject Inf\n        self.detector.feature_engine.compute_features.return_value = features_df\n    \n        # Execute\n        regime = self.detector.update(ohlcv)\n    \n        # Verify\n        print(f\"  Result: {regime}\")\n        self.assertIsInstance(regime, RegimeState)\n>       self.assertEqual(self.detector.error_tracker.total_errors, 1)\n                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       AttributeError: 'ErrorRateTracker' object has no attribute 'total_errors'\n\ntest_edge_cases.py:104: AttributeError"
+            }
+          ]
+        },
+        {
+          "name": "test_insufficient_history",
+          "fullName": "test_edge_cases.py::TestEdgeCases::test_insufficient_history",
+          "state": "failed",
+          "errors": [
+            {
+              "message": "self = <test_edge_cases.TestEdgeCases testMethod=test_insufficient_history>\n\n    def test_insufficient_history(self):\n        \"\"\"Test handling of insufficient history.\"\"\"\n        print(\"\\nTesting Insufficient History...\")\n    \n        # Setup: ML detector raises ValueError for short sequence\n        self.detector.ml_detector.detect_regime.side_effect = ValueError(\"Need at least 50 samples\")\n    \n        # Short input (10 bars)\n        ohlcv = pd.DataFrame(np.random.randn(10, 5), columns=['open', 'high', 'low', 'close', 'volume'])\n    \n        # Mock feature return (short)\n        features_df = pd.DataFrame(np.random.randn(10, 20))\n        self.detector.feature_engine.compute_features.return_value = features_df\n    \n        # Execute\n        regime = self.detector.update(ohlcv)\n    \n        # Verify\n        print(f\"  Result: {regime}\")\n        self.assertIsInstance(regime, RegimeState)\n        # Should have recorded an error\n>       self.assertEqual(self.detector.error_tracker.total_errors, 1)\n                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       AttributeError: 'ErrorRateTracker' object has no attribute 'total_errors'\n\ntest_edge_cases.py:80: AttributeError"
+            }
+          ]
+        },
+        {
+          "name": "test_nan_handling",
+          "fullName": "test_edge_cases.py::TestEdgeCases::test_nan_handling",
+          "state": "failed",
+          "errors": [
+            {
+              "message": "self = <test_edge_cases.TestEdgeCases testMethod=test_nan_handling>\n\n    def test_nan_handling(self):\n        \"\"\"Test handling of NaN values in features.\"\"\"\n        print(\"\\nTesting NaN Handling...\")\n    \n        # Setup: ML detector raises ValueError for NaN\n        self.detector.ml_detector.detect_regime.side_effect = ValueError(\"Input features contain NaN\")\n    \n        # Input with NaNs\n        ohlcv = pd.DataFrame(np.random.randn(100, 5), columns=['open', 'high', 'low', 'close', 'volume'])\n    \n        # Mock feature return with NaNs\n        features_df = pd.DataFrame(np.random.randn(100, 20))\n        features_df.iloc[-1, 0] = np.nan # Inject NaN\n        self.detector.feature_engine.compute_features.return_value = features_df\n    \n        # Execute\n        regime = self.detector.update(ohlcv)\n    \n        # Verify\n        print(f\"  Result: {regime}\")\n        self.assertIsInstance(regime, RegimeState)\n        # Should have recorded an error\n>       self.assertEqual(self.detector.error_tracker.total_errors, 1)\n                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       AttributeError: 'ErrorRateTracker' object has no attribute 'total_errors'\n\ntest_edge_cases.py:56: AttributeError"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

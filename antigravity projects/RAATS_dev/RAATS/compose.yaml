@@ -1,0 +1,6 @@
+services:
+  raats:
+    image: raats
+    build:
+      context: .
+      dockerfile: ./Dockerfile

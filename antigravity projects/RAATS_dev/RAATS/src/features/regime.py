@@ -62,27 +62,29 @@ class RegimeDetector:
         self.warm_up_bars = warm_up_bars
         
         # State tracking
-        self.current_state = RegimeState.NOISE  # FR-012: default NOISE
+        self.current_state = RegimeState.NOISE
         self.previous_state: Optional[RegimeState] = None
         self.bar_count = 0
+        self.logger = logging.getLogger("RAATS.Regime")
         
-        logger.info(
-            f"RegimeDetector initialized: "
-            f"H_trend={hurst_trend}, H_range={hurst_range}, "
-            f"ADX_entry={adx_trend_entry}, ADX_exit={adx_trend_exit}, "
-            f"warm_up={warm_up_bars} bars"
-        )
-    
-    def update(self, features: MarketFeatures) -> RegimeState:
+    def update(self, ohlcv_data: Optional['pd.DataFrame'] = None, features: Optional[MarketFeatures] = None) -> RegimeState:
         """Update regime based on current market features.
         
         Args:
+            ohlcv_data: Optional OHLCV DataFrame (used by ML subclass, ignored here)
             features: MarketFeatures with hurst, adx, vol_ratio
             
         Returns:
             Current RegimeState
         """
+        # Rule-based detector only uses features (ignores ohlcv_data)
+        if features is None:
+            raise ValueError("RegimeDetector requires features parameter")
+        
         self.bar_count += 1
+        
+        # Log features for debugging
+        self.logger.debug(f"Features: H={features.hurst:.2f}, ADX={features.adx:.1f}, Vol={features.vol_ratio:.2f}")
         
         # FR-012: NOISE during warm-up period
         if self.bar_count < self.warm_up_bars:
@@ -100,10 +102,10 @@ class RegimeDetector:
         # Log regime changes
         if new_state != self.current_state:
             self._log_regime_change(new_state, features)
+            self.current_state = new_state
         
-        self.current_state = new_state
-        return new_state
-    
+        return self.current_state
+
     def _classify_regime(self, features: MarketFeatures) -> RegimeState:
         """Classify regime based on Logic Table (FR-001)."""
         h = features.hurst

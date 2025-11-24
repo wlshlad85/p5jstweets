@@ -23,7 +23,7 @@ def temp_data_dir(tmp_path):
     btc_dir.mkdir()
     
     # Generate sample OHLCV data
-    dates = pd.date_range('2023-01-01', periods=1000, freq='1H', tz='UTC')
+    dates = pd.date_range('2023-01-01', periods=1000, freq='1h', tz='UTC')
     df = pd.DataFrame({
         'open': np.random.uniform(20000, 25000, 1000),
         'high': np.random.uniform(25000, 26000, 1000),
@@ -54,7 +54,7 @@ def test_load_valid_data(temp_data_dir):
     assert len(df) == 1000
     assert list(df.columns) == ['open', 'high', 'low', 'close', 'volume']
     assert isinstance(df.index, pd.DatetimeIndex)
-    assert df.index.tz.zone == 'UTC'
+    assert str(df.index.tz) == 'UTC'
 
 
 def test_load_missing_file():
@@ -128,7 +128,7 @@ def test_timezone_conversion(temp_data_dir):
     loader = OHLCVLoader(data_dir=str(temp_data_dir))
     df = loader.load('BTC-USD')
     
-    assert df.index.tz.zone == 'UTC'
+    assert str(df.index.tz) == 'UTC'
 
 
 def test_convenience_function(temp_data_dir):

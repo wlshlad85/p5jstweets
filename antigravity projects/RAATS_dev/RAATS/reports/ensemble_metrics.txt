@@ -1,0 +1,22 @@
+ENSEMBLE MODEL RESULTS
+============================================================
+Accuracy: 0.8222
+F1 Score: 0.8315
+
+Classification Report:
+                precision    recall  f1-score   support
+
+   QUIET_TREND     0.7949    0.7273    0.7596      1023
+VOLATILE_TREND     0.7196    0.7665    0.7423      1242
+   QUIET_RANGE     0.4166    0.6633    0.5118      1099
+         NOISE     0.9184    0.8573    0.8868      9692
+
+      accuracy                         0.8222     13056
+     macro avg     0.7124    0.7536    0.7251     13056
+  weighted avg     0.8476    0.8222    0.8315     13056
+
+
+COMPARISON:
+LightGBM: 0.6137
+LSTM:     0.8913
+Ensemble: 0.8222

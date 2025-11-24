@@ -1,0 +1,14 @@
+Accuracy: 0.8877
+F1 Score: 0.8878
+
+Classification Report:
+                precision    recall  f1-score   support
+
+   QUIET_TREND     0.7917    0.7902    0.7909      1039
+VOLATILE_TREND     0.6476    0.7787    0.7071      1265
+   QUIET_RANGE     0.9546    0.6482    0.7721      1103
+         NOISE     0.9296    0.9391    0.9343      9803
+
+      accuracy                         0.8877     13210
+     macro avg     0.8309    0.7890    0.8011     13210
+  weighted avg     0.8939    0.8877    0.8878     13210

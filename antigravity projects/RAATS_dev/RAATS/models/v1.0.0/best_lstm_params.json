@@ -1,0 +1,11 @@
+{
+  "hidden_size_1": 128,
+  "hidden_size_2": 64,
+  "dropout": 0.4460797918715127,
+  "learning_rate": 0.0009353075438193092,
+  "sequence_length": 50,
+  "weight_quiet_trend": 1.0521703655538535,
+  "weight_volatile_trend": 1.6811451885830473,
+  "weight_quiet_range": 1.3417627180961575,
+  "weight_noise": 0.7260888109355659
+}
